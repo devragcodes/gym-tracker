@@ -14,8 +14,8 @@ There is no install step, build command, account, or internet connection require
 
 ### Home
 
-- An animated IRONLOG welcome mark over a subdued, CSS-only gym-inspired background.
-- The app's four short feature lines and a rotating set of motivational quotes, with a button to advance quotes.
+- An animated IRONLOG welcome mark over dimmed gym photos that crossfade every eight seconds, with a CSS gradient fallback.
+- The app's four short feature lines and a set of motivational quotes that rotate every five minutes, with a button to advance a quote.
 - A **Start logging** button that opens the Log page.
 
 ### Exercises

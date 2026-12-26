@@ -111,8 +111,14 @@ footer { display: flex; justify-content: space-between; padding: 24px 0 30px; ma
 footer span { color: #a1a3a6; }
 .home-hero { position: relative; overflow: hidden; padding: 54px 0 30px; text-align: center; }
 .home-hero { min-height: 510px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 54px 22px 38px; isolation: isolate; }
-.home-hero::before { position: absolute; z-index: -2; inset: -20px -50vw 0; background: radial-gradient(ellipse at 50% 38%, #8b4a2b55 0, #43332948 28%, transparent 58%), radial-gradient(ellipse at 15% 66%, #34383b 0, transparent 38%), radial-gradient(ellipse at 82% 58%, #292d30 0, transparent 40%), linear-gradient(180deg, #25282c 0%, #1b1d20 55%, var(--bg) 100%); content: ""; }
-.home-hero::after { position: absolute; z-index: -1; top: 3%; left: 50%; width: min(620px, 94vw); height: 360px; border-radius: 50%; background: radial-gradient(ellipse, #ff762b14, transparent 70%); content: ""; filter: blur(12px); transform: translateX(-50%); animation: hero-glow 4s ease-in-out infinite alternate; }
+.hero-photo-stack { position: absolute; z-index: 0; inset: -20px -50vw 0; overflow: hidden; background: linear-gradient(140deg, #302b28, #181a1d 65%, #29221e); }
+.hero-photo { position: absolute; inset: 0; background-position: center 48%; background-size: cover; filter: brightness(.62) saturate(.55) contrast(.88); opacity: 0; animation: photo-crossfade 24s linear infinite; }
+.photo-one { background-image: url("images/gym1.jpg"); animation-delay: 0s; }
+.photo-two { background-image: url("images/gym2.jpg"); animation-delay: -8s; }
+.photo-three { background-image: url("images/gym3.jpg"); animation-delay: -16s; }
+.home-hero::before { position: absolute; z-index: 1; inset: -20px -50vw 0; background: linear-gradient(180deg, #11131594 0%, #14161980 48%, #17191cdd 100%), radial-gradient(ellipse at 50% 38%, #8b4a2b35 0, #43332928 28%, transparent 58%), linear-gradient(180deg, #25282c 0%, #1b1d20 55%, var(--bg) 100%); content: ""; pointer-events: none; }
+.home-hero::after { position: absolute; z-index: 2; top: 3%; left: 50%; width: min(620px, 94vw); height: 360px; border-radius: 50%; background: radial-gradient(ellipse, #ff762b14, transparent 70%); content: ""; filter: blur(12px); transform: translateX(-50%); animation: hero-glow 4s ease-in-out infinite alternate; pointer-events: none; }
+.home-hero > :not(.hero-photo-stack) { position: relative; z-index: 3; }
 .home-title { position: relative; display: flex; align-items: center; justify-content: center; gap: 13px; margin: 0; font-size: clamp(58px, 11vw, 100px); line-height: 1; font-weight: 950; letter-spacing: -.08em; text-shadow: 0 0 22px #ff762b35; animation: logo-glow 3.2s ease-in-out infinite alternate; }
 .logo-letters { display: inline-flex; }
 .logo-letters > span { display: inline-block; opacity: 0; animation: letter-arrive .55s cubic-bezier(.2,.8,.2,1) forwards; }
@@ -131,7 +137,7 @@ footer span { color: #a1a3a6; }
 .start-logging { margin-top: 25px; padding-inline: 21px; }
 .quote-card { position: relative; display: flex; align-items: center; gap: 15px; max-width: 670px; min-height: 92px; padding: 18px 60px 18px 23px; margin: 0 auto 28px; border: 1px solid #ffffff1b; border-radius: 12px; background: #d2d6da0c; box-shadow: 0 14px 40px #0002, inset 0 1px #ffffff12; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .quote-mark { align-self: flex-start; color: var(--orange); font-family: Georgia, serif; font-size: 50px; line-height: .9; }
-.quote-card blockquote { margin: 0; color: #e5e2de; font-size: 16px; font-weight: 600; line-height: 1.45; transition: opacity .13s ease, transform .13s ease; }
+.quote-card blockquote { display: block; flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; margin: 0; color: #e5e2de; font-size: 16px; font-weight: 600; line-height: 1.45; transition: opacity .13s ease, transform .13s ease; }
 .quote-card blockquote.quote-changing { opacity: 0; transform: translateY(4px); }
 .quote-next { position: absolute; top: 50%; right: 15px; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #ffffff24; border-radius: 50%; background: #ffffff0d; color: var(--orange); cursor: pointer; font-size: 18px; transform: translateY(-50%); transition: background .15s ease, transform .15s ease; }
 .quote-next:hover { background: #ff762b22; transform: translateY(-50%) translateX(2px); }
@@ -170,6 +176,7 @@ footer span { color: #a1a3a6; }
 .guide-card { min-height: 95px; padding: 14px; border: 1px solid #ffffff0d; border-radius: 7px; background: var(--panel); text-align: left; cursor: pointer; transition: transform .16s ease, border-color .16s ease, background .16s ease; }
 .guide-card:hover, .guide-card:focus-visible { transform: translateY(-2px); border-color: #ad5930; background: #25272a; outline: none; }
 .guide-card-name { display: block; margin-bottom: 9px; color: var(--text); font-size: 14px; font-weight: 750; }
+.guide-card-name { overflow-wrap: anywhere; }
 .guide-card-group { display: inline-block; padding: 4px 7px; border-radius: 3px; background: #ff762b14; color: #ff9a60; font-size: 10px; font-weight: 750; letter-spacing: .04em; }
 .guide-empty { padding: 36px 15px; border: 1px dashed #45484d; border-radius: 7px; color: var(--muted); text-align: center; }
 .exercise-dialog { width: min(680px, calc(100% - 28px)); max-height: min(90vh, 850px); padding: 0; overflow: auto; border: 1px solid #44474b; border-radius: 10px; background: #202327; color: var(--text); box-shadow: 0 24px 90px #000b; }
@@ -189,6 +196,7 @@ footer span { color: #a1a3a6; }
 .dialog-log-button { width: 100%; margin-top: 17px; }
 @keyframes page-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes hero-glow { from { opacity: .58; transform: translateX(-50%) scale(.92); } to { opacity: 1; transform: translateX(-50%) scale(1.08); } }
+@keyframes photo-crossfade { 0%, 28% { opacity: 1; } 36%, 100% { opacity: 0; } }
 @keyframes letter-arrive { from { opacity: 0; transform: translateY(18px) scale(.9); filter: blur(5px); } to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
 @keyframes logo-glow { from { text-shadow: 0 0 18px #ff762b25; } to { text-shadow: 0 0 38px #ff762b65, 0 0 70px #ff762b1c; } }
 @keyframes barbell-pop { 0% { opacity: 0; transform: translateY(12px) rotate(-12deg); } 55% { opacity: 1; transform: translateY(-10px) rotate(7deg); } 75% { transform: translateY(3px) rotate(-3deg); } 100% { opacity: 1; transform: translateY(0) rotate(0); } }
@@ -221,17 +229,52 @@ footer span { color: #a1a3a6; }
   .log-bottom-grid { grid-template-columns: 1fr; gap: 15px; }
   .guide-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .page-intro { padding-top: 30px; }
+  .search-field input { min-width: 0; }
+  .detail-block { min-width: 0; }
+}
+@media (max-width: 600px) {
+  .edition { display: none; }
+  .main-nav { width: min(100%, 390px); padding: 3px; }
+  .nav-tab { min-height: 34px; padding: 0 6px; font-size: 12px; white-space: nowrap; }
+  .nav-indicator { top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 3); }
+  .home-hero { min-height: 410px; }
+  .home-tagline { margin: 6px 0 16px; font-size: 18px; }
+  .home-description { gap: 7px; font-size: 13px; }
+  .start-logging { margin-top: 18px; }
+  .quote-card { width: 100%; }
+  .summary { align-items: center; gap: 10px; padding: 12px; }
+  .summary-item { min-width: 58px; }
+  .volume-summary { min-width: 72px; }
+  .summary-divider { height: 34px; }
+  .summary-date { flex: 1 1 auto; min-width: 60px; margin-left: 0; text-align: right; }
+  .guide-tools { padding: 13px; }
+  .filter-chip { padding-inline: 10px; }
+  .panel-heading { min-width: 0; }
+  .workout-heading { align-items: flex-start; }
+  .workout-heading .button { flex: 0 0 auto; padding-inline: 9px; }
 }
 @media (max-width: 390px) {
   .app-shell { width: calc(100% - 24px); }
-  .edition { font-size: 9px; }
-  .summary { gap: 13px; padding-right: 12px; padding-left: 14px; }
-  .summary-item { min-width: 68px; }
+  .summary { gap: 8px; padding: 11px 9px; }
+  .summary-value { font-size: 25px; }
+  .summary-item { min-width: 55px; }
+  .volume-summary { min-width: 68px; }
   .summary-date { font-size: 11px; }
   .guide-grid { gap: 8px; }
   .guide-card { min-height: 88px; padding: 11px; }
   .guide-card-name { font-size: 13px; }
   .detail-columns { grid-template-columns: 1fr; }
   .dialog-content { padding: 19px; }
+  .main-nav { width: 100%; }
+  .nav-tab { font-size: 11px; padding-inline: 4px; }
+  .home-hero { min-height: 390px; }
+  .home-title { font-size: clamp(54px, 14vw, 68px); gap: 5px; }
+  .logo-barbell { width: 32px; }
+  .home-description { width: max-content; max-width: 100%; }
+  .quote-card { gap: 9px; padding: 15px 51px 15px 14px; }
+  .quote-mark { font-size: 42px; }
+  .quote-card blockquote { font-size: 13px; }
+  .guide-card { overflow-wrap: anywhere; }
+  .exercise-name { font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
