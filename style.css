@@ -116,7 +116,7 @@ footer span { color: #a1a3a6; }
 .photo-one { background-image: url("images/gym1.jpg"); animation-delay: 0s; }
 .photo-two { background-image: url("images/gym2.jpg"); animation-delay: -8s; }
 .photo-three { background-image: url("images/gym3.jpg"); animation-delay: -16s; }
-.home-hero::before { position: absolute; z-index: 1; inset: -20px -50vw 0; background: linear-gradient(180deg, #11131594 0%, #14161980 48%, #17191cdd 100%), radial-gradient(ellipse at 50% 38%, #8b4a2b35 0, #43332928 28%, transparent 58%), linear-gradient(180deg, #25282c 0%, #1b1d20 55%, var(--bg) 100%); content: ""; pointer-events: none; }
+.home-hero::before { position: absolute; z-index: 1; inset: -20px -50vw 0; background: linear-gradient(180deg, #11131599 0%, #14161980 48%, #17191c99 100%); content: ""; pointer-events: none; }
 .home-hero::after { position: absolute; z-index: 2; top: 3%; left: 50%; width: min(620px, 94vw); height: 360px; border-radius: 50%; background: radial-gradient(ellipse, #ff762b14, transparent 70%); content: ""; filter: blur(12px); transform: translateX(-50%); animation: hero-glow 4s ease-in-out infinite alternate; pointer-events: none; }
 .home-hero > :not(.hero-photo-stack) { position: relative; z-index: 3; }
 .home-title { position: relative; display: flex; align-items: center; justify-content: center; gap: 13px; margin: 0; font-size: clamp(58px, 11vw, 100px); line-height: 1; font-weight: 950; letter-spacing: -.08em; text-shadow: 0 0 22px #ff762b35; animation: logo-glow 3.2s ease-in-out infinite alternate; }
