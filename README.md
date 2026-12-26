@@ -1,29 +1,47 @@
 # Iron Log — Gym Tracker
 
-Iron Log is a small, beginner-friendly gym tracker for recording today's exercises. It uses only plain HTML, CSS, and JavaScript, and saves workout entries in your browser with `localStorage`.
+Iron Log is a small, beginner-friendly workout app built with plain HTML, CSS, and JavaScript. It has three pages and keeps workout entries in this browser using `localStorage`.
 
 ## Open the app
 
 1. Download or clone this project.
 2. Open `index.html` in a modern web browser.
-3. Add an exercise with its sets, reps, and weight in kilograms.
+3. Use the top navigation to move between Home, Exercises, and Log.
 
-There is no install step, build command, account, or internet connection required. Your entries stay in the browser and on the device where you logged them.
+There is no install step, build command, account, or internet connection required. Workout entries stay in the browser and on the device where you logged them.
 
-## Features
+## Pages and features
 
-- Add an exercise name, set count, rep count, and weight in kg.
-- View today's exercises as cards with the workout details.
-- Delete an exercise, or use **Clear today** to remove the full session after confirming.
-- See the total number of exercises and total sets logged today.
-- Keep today's entries after refreshing the page with browser `localStorage`.
-- Responsive layout with a dark charcoal background and orange accents.
+### Home
 
-## Possible v2 features
+- An animated IRONLOG welcome mark over a subdued, CSS-only gym-inspired background.
+- The app's four short feature lines and a rotating set of motivational quotes, with a button to advance quotes.
+- A **Start logging** button that opens the Log page.
 
-- **Login:** let people sign in and access their own account.
-- **Database:** store workouts online and sync between devices.
-- **History graphs:** show workout activity and progress over time.
-- **Personal records:** track best lifts and highlight new records.
+### Exercises
 
-These ideas would need additional app pieces beyond this local-only v1.
+- A searchable guide with 60 exercises, grouped into Chest, Back, Legs, Shoulders, Arms, and Core.
+- Filter chips for each muscle group.
+- Exercise details with a muscle-group badge, primary muscles, three form cues, two common mistakes, and a beginner set and rep suggestion.
+- A **Log this exercise** button that opens Log with the exercise name filled in.
+
+### Log
+
+- Add an exercise name, sets, reps, and weight in kg. Quick-pick chips are included for common lifts.
+- View today's exercises as cards with the workout details and delete an exercise individually.
+- Use **Clear today** to remove the full session after confirming.
+- See today's exercise count, total sets, and total volume, with a volume progress bar.
+- Keep entries after refreshing the page with browser `localStorage`.
+- Use the rest timer below the tracker with 30, 60, 90, and 120 second presets, start/pause, and reset. It flashes and plays a short beep when the countdown ends when browser audio is available.
+- View the **Today so far** summary below the tracker, synced with the workout entries.
+
+The app is responsive and uses a dark charcoal background with orange accents. Navigation uses a frosted glass pill and a sliding active indicator. Animations respect the device's reduced-motion setting.
+
+## Possible future additions
+
+- Login and accounts.
+- A database for syncing workouts between devices.
+- History graphs for workout progress over time.
+- Personal records for best lifts.
+
+These ideas would need additional app pieces beyond this browser-only version.
