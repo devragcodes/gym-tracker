@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17191c">
+  <title>Iron Log — Gym Tracker</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Iron Log home">
+        <span class="brand-mark" aria-hidden="true">IL</span>
+        <span>IRON<span class="accent">LOG</span></span>
+      </a>
+      <span class="edition">YOUR DAILY LIFT</span>
+    </header>
+
+    <section class="intro" id="top" aria-labelledby="page-title">
+      <p class="eyebrow">SHOW UP. PUT IN WORK.</p>
+      <h1 id="page-title">Today's <span class="accent">workout.</span></h1>
+      <p class="subheading">Keep track of every rep. One session at a time.</p>
+    </section>
+
+    <section class="summary" aria-label="Today's workout summary">
+      <div class="summary-item">
+        <span class="summary-value" id="exercise-total">0</span>
+        <span class="summary-label">EXERCISES</span>
+      </div>
+      <div class="summary-divider" aria-hidden="true"></div>
+      <div class="summary-item">
+        <span class="summary-value" id="set-total">0</span>
+        <span class="summary-label">TOTAL SETS</span>
+      </div>
+      <div class="summary-divider" aria-hidden="true"></div>
+      <div class="summary-item volume-summary">
+        <span class="summary-value" id="volume-total">0</span>
+        <span class="summary-label">VOLUME <span class="muted-label">KG</span></span>
+      </div>
+      <div class="summary-date" id="today-date"></div>
+    </section>
+
+    <div class="content-grid">
+      <section class="panel add-panel" aria-labelledby="form-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">LOG YOUR WORK</p>
+            <h2 id="form-title">Add exercise</h2>
+          </div>
+          <span class="heading-icon" aria-hidden="true">+</span>
+        </div>
+
+        <form id="exercise-form">
+          <label class="field field-wide" for="exercise-name">
+            <span>EXERCISE NAME</span>
+            <input id="exercise-name" name="exerciseName" type="text" placeholder="e.g. Barbell squat" maxlength="60" required autocomplete="off">
+          </label>
+          <div class="quick-picks" aria-label="Quick-pick exercises">
+            <span class="quick-picks-label">QUICK PICK</span>
+            <div class="chip-list">
+              <button class="exercise-chip" type="button">Bench Press</button>
+              <button class="exercise-chip" type="button">Squat</button>
+              <button class="exercise-chip" type="button">Deadlift</button>
+              <button class="exercise-chip" type="button">Pull-ups</button>
+              <button class="exercise-chip" type="button">Shoulder Press</button>
+            </div>
+          </div>
+          <div class="field-row">
+            <label class="field" for="sets">
+              <span>SETS</span>
+              <input id="sets" name="sets" type="number" min="1" max="99" step="1" placeholder="4" required>
+            </label>
+            <label class="field" for="reps">
+              <span>REPS</span>
+              <input id="reps" name="reps" type="number" min="1" max="999" step="1" placeholder="8" required>
+            </label>
+          </div>
+          <label class="field field-wide" for="weight">
+            <span>WEIGHT <span class="muted-label">(KG)</span></span>
+            <div class="weight-input">
+              <input id="weight" name="weight" type="number" min="0" max="9999" step="0.1" placeholder="60" required>
+              <span>KG</span>
+            </div>
+          </label>
+          <button class="button button-primary" type="submit"><span aria-hidden="true">＋</span> Add to workout</button>
+        </form>
+      </section>
+
+      <section class="panel workout-panel" aria-labelledby="workout-title">
+        <div class="panel-heading workout-heading">
+          <div>
+            <p class="eyebrow">TODAY'S SESSION</p>
+            <h2 id="workout-title">Your exercises</h2>
+          </div>
+          <button class="button button-quiet" id="clear-today" type="button" disabled>Clear today</button>
+        </div>
+        <div class="exercise-list" id="exercise-list" aria-live="polite"></div>
+        <div class="volume-progress" id="volume-progress-wrap" hidden>
+          <div class="volume-progress-heading">
+            <span>TODAY'S VOLUME</span>
+            <span id="volume-progress-label">0 kg</span>
+          </div>
+          <div class="progress-track" role="progressbar" id="volume-progress" aria-label="Today's workout volume" aria-valuemin="0" aria-valuemax="5000" aria-valuenow="0">
+            <span class="progress-fill" id="volume-progress-fill"></span>
+          </div>
+          <p class="progress-caption">Progress toward a 5,000 kg reference.</p>
+        </div>
+        <div class="empty-state" id="empty-state">
+          <span class="empty-icon" aria-hidden="true">↗</span>
+          <h3>Nothing logged yet</h3>
+          <p id="motivational-line"></p>
+        </div>
+      </section>
+    </div>
+    <footer>BUILT FOR THE WORK. <span>IRONLOG V1</span></footer>
+  </main>
+</body>
+</html>
