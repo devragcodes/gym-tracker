@@ -22,7 +22,8 @@ There is no install step, build command, or account. Workout entries stay in the
 
 - A searchable guide with 60 exercises, grouped into Chest, Back, Legs, Shoulders, Arms, and Core.
 - Filter chips for each muscle group.
-- Exercise details open as a draggable bottom sheet on phones and a centered modal on desktop. The GIF fits a rounded 1:1 card without cropping and opens in a fullscreen lightbox when tapped.
+- Exercise details spring out from the tapped exercise card over a frosted backdrop and shrink back to it when closed. On phones, drag the handle or title down to dismiss; swipe left or right, or use the arrows, to browse the current filtered list.
+- The GIF fits a rounded 1:1 card without cropping and opens in a fullscreen lightbox when tapped. Exercise animations respect reduced-motion settings.
 - Each detail view shows the muscle group and muscles worked, three form cues, two common mistakes, and a beginner set and rep suggestion.
 - ExerciseDB V1 GIFs load without an API key. A fresh detail request runs only when an exercise is opened; resolved exercise IDs are cached for the browser session. If the API or GIF is unavailable, the muscle-group badge stays visible.
 - ExerciseDB's `search` query parameter was verified for name searches. The guide's muscle filters run locally, since the API body-parts route did not apply a `bodyPart` query in the check.

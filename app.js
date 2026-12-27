@@ -377,6 +377,12 @@ const dialogContent = document.querySelector("#dialog-content");
 const gifLightbox = document.querySelector("#gif-lightbox");
 const gifLightboxImage = document.querySelector("#gif-lightbox-image");
 let activeFilter = "All";
+let visibleExercises = [];
+let currentExerciseIndex = -1;
+let activeOriginCard = null;
+let pendingDialogCloseAction = null;
+let dialogCloseFallback = null;
+let suppressGifTapUntil = 0;
 const EXERCISEDB_API = "https://oss.exercisedb.dev/api/v1";
 // Keep resolved IDs for this page session. Media itself is fetched fresh on every open.
 const exerciseIdCache = new Map();
@@ -384,6 +390,7 @@ const exerciseIdCache = new Map();
 function renderExerciseGuide() {
   const query = exerciseSearch.value.trim().toLowerCase();
   const shown = exercises.filter((exercise) => (activeFilter === "All" || exercise.group === activeFilter) && exercise.name.toLowerCase().includes(query));
+  visibleExercises = shown;
   exerciseGrid.replaceChildren();
   shown.forEach((exercise) => {
     const card = document.createElement("button");
@@ -396,13 +403,23 @@ function renderExerciseGuide() {
     group.className = "guide-card-group";
     group.textContent = exercise.group;
     card.append(name, group);
-    card.addEventListener("click", () => openExercise(exercise));
+    card.addEventListener("click", () => openExercise(exercise, card));
     exerciseGrid.append(card);
   });
   resultCount.textContent = `${shown.length} exercises`;
   guideEmpty.hidden = shown.length !== 0;
 }
-function openExercise(exercise) {
+function openExercise(exercise, originCard) {
+  currentExerciseIndex = visibleExercises.indexOf(exercise);
+  if (currentExerciseIndex < 0) currentExerciseIndex = 0;
+  activeOriginCard = originCard || exerciseGrid.children[currentExerciseIndex] || null;
+  renderExerciseContent(exercise);
+  dialog.showModal();
+  setDialogOrigin(activeOriginCard);
+  dialog.classList.add("is-opening");
+}
+
+function renderExerciseContent(exercise, slideDirection = 0) {
   const detail = groupDetails[exercise.group];
   const makeList = (items, ordered = false) => {
     const list = document.createElement(ordered ? "ol" : "ul");
@@ -413,20 +430,40 @@ function openExercise(exercise) {
     });
     return list;
   };
+  if (slideDirection === 0) dialogContent.classList.remove("is-switching");
   dialogContent.replaceChildren();
   const handle = document.createElement("div");
   handle.className = "dialog-handle";
   handle.setAttribute("aria-hidden", "true");
   const handleBar = document.createElement("span");
   handle.append(handleBar);
-  enableSheetDrag(handle);
 
   const heading = document.createElement("div");
   heading.className = "dialog-title-row";
   const title = document.createElement("h2");
   title.id = "detail-title";
   title.textContent = exercise.name;
-  heading.append(title);
+  const detailNavigation = document.createElement("div");
+  detailNavigation.className = "detail-navigation";
+  detailNavigation.setAttribute("role", "group");
+  detailNavigation.setAttribute("aria-label", "Browse exercises");
+  const previousButton = document.createElement("button");
+  previousButton.className = "detail-nav-button";
+  previousButton.type = "button";
+  previousButton.setAttribute("aria-label", "Previous exercise");
+  previousButton.textContent = "←";
+  previousButton.disabled = visibleExercises.length < 2;
+  previousButton.addEventListener("click", () => navigateExercise(-1));
+  const nextButton = document.createElement("button");
+  nextButton.className = "detail-nav-button";
+  nextButton.type = "button";
+  nextButton.setAttribute("aria-label", "Next exercise");
+  nextButton.textContent = "→";
+  nextButton.disabled = visibleExercises.length < 2;
+  nextButton.addEventListener("click", () => navigateExercise(1));
+  detailNavigation.append(previousButton, nextButton);
+  heading.append(title, detailNavigation);
+  enableSheetDrag(handle, heading);
 
   const stage = document.createElement("div");
   stage.className = "exercise-media-card is-loading";
@@ -463,78 +500,124 @@ function openExercise(exercise) {
   logButton.type = "button";
   logButton.textContent = "Log this exercise →";
   logButton.addEventListener("click", () => {
-    dialog.close();
-    nameInput.value = exercise.name;
-    showPage("log");
-    nameInput.focus();
+    requestDialogClose(() => {
+      nameInput.value = exercise.name;
+      showPage("log");
+      nameInput.focus();
+    });
   });
   dialogContent.append(handle, heading, stage, targets, cues, mistakes, prescription, logButton);
-  dialog.showModal();
   loadExerciseMedia(exercise, stage);
+
+  if (slideDirection !== 0) {
+    dialogContent.classList.remove("is-switching");
+    dialogContent.style.setProperty("--exercise-slide-start", slideDirection > 0 ? "22px" : "-22px");
+    dialogContent.style.setProperty("--exercise-slide-overshoot", slideDirection > 0 ? "-3px" : "3px");
+    void dialogContent.offsetWidth;
+    dialogContent.classList.add("is-switching");
+  }
 }
 
-// Let a downward pull on the handle dismiss the sheet, with a damped drag feel.
-function enableSheetDrag(handle) {
+function navigateExercise(direction) {
+  if (!dialog.open || visibleExercises.length < 2) return;
+  currentExerciseIndex = (currentExerciseIndex + direction + visibleExercises.length) % visibleExercises.length;
+  renderExerciseContent(visibleExercises[currentExerciseIndex], direction);
+  dialog.scrollTop = 0;
+}
+
+function setDialogOrigin(card) {
+  if (!card || !dialog.open) return;
+  const cardRect = card.getBoundingClientRect();
+  const dialogRect = dialog.getBoundingClientRect();
+  const dragOffset = Number.parseFloat(dialog.style.getPropertyValue("--detail-drag-offset")) || 0;
+  const x = cardRect.left + cardRect.width / 2 - dialogRect.left;
+  const y = cardRect.top + cardRect.height / 2 - (dialogRect.top - dragOffset);
+  dialog.style.transformOrigin = `${x}px ${y}px`;
+}
+
+function requestDialogClose(afterClose = null) {
+  if (!dialog.open || dialog.classList.contains("is-closing")) return;
+  pendingDialogCloseAction = afterClose;
+  setDialogOrigin(activeOriginCard);
+  const dragOffset = Number.parseFloat(dialog.style.getPropertyValue("--detail-drag-offset")) || 0;
+  dialog.style.setProperty("--close-start-y", `${dragOffset}px`);
+  dialog.style.removeProperty("transform");
+  dialog.classList.remove("is-opening", "is-dragging", "is-settling");
+  dialog.classList.add("is-closing");
+  window.clearTimeout(dialogCloseFallback);
+  dialogCloseFallback = window.setTimeout(() => {
+    if (dialog.open && dialog.classList.contains("is-closing")) dialog.close();
+  }, 420);
+}
+
+// The handle and title area follow the pointer until the rubber-band range.
+function enableSheetDrag(...surfaces) {
   let pointerId = null;
+  let activeSurface = null;
   let startY = 0;
   let lastY = 0;
   let lastTime = 0;
   let velocityY = 0;
   let dragDistance = 0;
 
-  handle.addEventListener("pointerdown", (event) => {
-    if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
-    pointerId = event.pointerId;
-    startY = event.clientY;
-    lastY = event.clientY;
-    lastTime = performance.now();
-    velocityY = 0;
-    dragDistance = 0;
-    dialog.classList.add("is-dragging");
-    handle.setPointerCapture(pointerId);
-  });
-
-  handle.addEventListener("pointermove", (event) => {
-    if (event.pointerId !== pointerId) return;
-    const now = performance.now();
-    const deltaTime = Math.max(now - lastTime, 1);
-    velocityY = (event.clientY - lastY) / deltaTime;
-    lastY = event.clientY;
-    lastTime = now;
-    dragDistance = Math.max(0, event.clientY - startY);
-    const resisted = dragDistance <= 180 ? dragDistance * 0.78 : 140 + (dragDistance - 180) * 0.18;
-    dialog.style.transform = `translateY(${resisted}px)`;
-  });
-
-  const finishDrag = (event) => {
-    if (event.pointerId !== pointerId) return;
-    const shouldClose = dragDistance > 110 || velocityY > 0.75;
-    pointerId = null;
-    if (shouldClose) {
-      dialog.close();
-      return;
-    }
-
+  const settleSheet = () => {
     dialog.classList.remove("is-dragging");
     dialog.classList.add("is-settling");
+    dialog.style.setProperty("--detail-drag-offset", "0px");
     dialog.style.transform = "translateY(0)";
     window.setTimeout(() => {
       dialog.classList.remove("is-settling");
       dialog.style.removeProperty("transform");
-    }, 240);
+      dialog.style.removeProperty("--detail-drag-offset");
+    }, 380);
   };
 
-  handle.addEventListener("pointerup", finishDrag);
-  handle.addEventListener("pointercancel", (event) => {
-    if (event.pointerId !== pointerId) return;
-    pointerId = null;
-    dialog.classList.remove("is-dragging");
-    dialog.classList.add("is-settling");
-    dialog.style.transform = "translateY(0)";
-    window.setTimeout(() => {
-      dialog.classList.remove("is-settling");
-      dialog.style.removeProperty("transform");
-    }, 240);
+  surfaces.forEach((surface) => {
+    surface.addEventListener("pointerdown", (event) => {
+      if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
+      if (event.target.closest("button")) return;
+      pointerId = event.pointerId;
+      activeSurface = surface;
+      startY = event.clientY;
+      lastY = event.clientY;
+      lastTime = performance.now();
+      velocityY = 0;
+      dragDistance = 0;
+      dialog.classList.remove("is-opening", "is-settling");
+      dialog.classList.add("is-dragging");
+      activeSurface.setPointerCapture(pointerId);
+    });
+
+    surface.addEventListener("pointermove", (event) => {
+      if (event.pointerId !== pointerId) return;
+      const now = performance.now();
+      const deltaTime = Math.max(now - lastTime, 1);
+      velocityY = (event.clientY - lastY) / deltaTime;
+      lastY = event.clientY;
+      lastTime = now;
+      dragDistance = Math.max(0, event.clientY - startY);
+      const resisted = dragDistance <= 180 ? dragDistance : 180 + (dragDistance - 180) * 0.18;
+      dialog.style.setProperty("--detail-drag-offset", `${resisted}px`);
+      dialog.style.transform = `translateY(${resisted}px)`;
+    });
+
+    surface.addEventListener("pointerup", (event) => {
+      if (event.pointerId !== pointerId) return;
+      const shouldClose = dragDistance > 120 || (dragDistance > 48 && velocityY > 0.75);
+      pointerId = null;
+      activeSurface = null;
+      if (shouldClose) {
+        requestDialogClose();
+        return;
+      }
+      settleSheet();
+    });
+    surface.addEventListener("pointercancel", (event) => {
+      if (event.pointerId !== pointerId) return;
+      pointerId = null;
+      activeSurface = null;
+      settleSheet();
+    });
   });
 }
 
@@ -608,7 +691,13 @@ async function loadExerciseMedia(exercise, stage) {
     zoomButton.type = "button";
     zoomButton.setAttribute("aria-label", `View ${exercise.name} animation full screen`);
     zoomButton.append(image);
-    zoomButton.addEventListener("click", () => openGifLightbox(data, exercise));
+    zoomButton.addEventListener("click", (event) => {
+      if (performance.now() < suppressGifTapUntil) {
+        event.preventDefault();
+        return;
+      }
+      openGifLightbox(data, exercise);
+    });
     stage.replaceChildren(zoomButton);
     stage.classList.remove("is-loading");
     image.src = data.gifUrl;
@@ -629,13 +718,58 @@ document.querySelectorAll(".filter-chip").forEach((chip) => chip.addEventListene
   document.querySelectorAll(".filter-chip").forEach((item) => item.classList.toggle("is-selected", item === chip));
   renderExerciseGuide();
 }));
-document.querySelector(".dialog-close").addEventListener("click", () => dialog.close());
+document.querySelector(".dialog-close").addEventListener("click", () => requestDialogClose());
 dialog.addEventListener("click", (event) => {
-  if (event.target === dialog) dialog.close();
+  if (event.target === dialog) requestDialogClose();
+});
+dialog.addEventListener("cancel", (event) => {
+  event.preventDefault();
+  requestDialogClose();
+});
+dialog.addEventListener("animationend", (event) => {
+  if (event.target !== dialog) return;
+  if (event.animationName === "detail-origin-pop") dialog.classList.remove("is-opening");
+  if (event.animationName === "detail-origin-close" && dialog.open) dialog.close();
 });
 dialog.addEventListener("close", () => {
-  dialog.classList.remove("is-dragging", "is-settling");
+  window.clearTimeout(dialogCloseFallback);
+  dialog.classList.remove("is-opening", "is-closing", "is-dragging", "is-settling");
   dialog.style.removeProperty("transform");
+  dialog.style.removeProperty("transform-origin");
+  dialog.style.removeProperty("--detail-drag-offset");
+  dialog.style.removeProperty("--close-start-y");
+  dialogContent.classList.remove("is-switching");
+  const afterClose = pendingDialogCloseAction;
+  pendingDialogCloseAction = null;
+  if (afterClose) afterClose();
+});
+dialogContent.addEventListener("pointerdown", (event) => {
+  if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
+  const control = event.target.closest("button, a, input, textarea, select");
+  if (control && !control.classList.contains("gif-zoom-trigger")) return;
+  dialogContent.swipeStart = { x: event.clientX, y: event.clientY, time: performance.now(), target: event.target };
+});
+dialogContent.addEventListener("pointerup", (event) => {
+  const start = dialogContent.swipeStart;
+  dialogContent.swipeStart = null;
+  if (!start) return;
+  const deltaX = event.clientX - start.x;
+  const deltaY = event.clientY - start.y;
+  const elapsed = Math.max(performance.now() - start.time, 1);
+  const speedX = deltaX / elapsed;
+  if (Math.abs(deltaX) < 58 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
+  if (Math.abs(deltaX) < 105 && Math.abs(speedX) < 0.48) return;
+  if (start.target.closest(".gif-zoom-trigger")) suppressGifTapUntil = performance.now() + 500;
+  navigateExercise(deltaX < 0 ? 1 : -1);
+});
+dialogContent.addEventListener("pointercancel", () => {
+  dialogContent.swipeStart = null;
+});
+dialogContent.addEventListener("animationend", (event) => {
+  if (event.target !== dialogContent || event.animationName !== "detail-exercise-snap") return;
+  dialogContent.classList.remove("is-switching");
+  dialogContent.style.removeProperty("--exercise-slide-start");
+  dialogContent.style.removeProperty("--exercise-slide-overshoot");
 });
 document.querySelector("#gif-lightbox-close").addEventListener("click", () => gifLightbox.close());
 gifLightbox.addEventListener("click", (event) => {
