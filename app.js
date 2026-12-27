@@ -311,14 +311,75 @@ const groupDetails = {
   Arms: { muscles: "The biceps or triceps depending on the movement, with forearms assisting.", cues: ["Keep your upper arm steady where practical.", "Use a comfortable grip and smooth tempo.", "Lower under control instead of letting the weight drop."], mistakes: ["Rocking the body to create momentum.", "Using a load that makes the range uncomfortable."], prescription: "2–3 sets × 10–12 reps" },
   Core: { muscles: "Abdominals and deeper trunk muscles, with the hips assisting as needed.", cues: ["Breathe steadily and gently brace your middle.", "Keep your lower back and pelvis controlled.", "Move slowly enough to stay balanced."], mistakes: ["Holding your breath through every rep.", "Letting the lower back arch or twist."], prescription: "2–3 sets × 8–12 reps" }
 };
-const exercises = Object.entries(exerciseNames).flatMap(([group, names]) => names.map((name, index) => ({ name, group, index })));
+// IDs verified against ExerciseDB V1 search results. Unresolved names use its
+// search endpoint only when opened, so the guide does not prefetch the catalog.
+const exerciseIds = {
+  "Barbell Bench Press": "EIeI8Vf",
+  "Dumbbell Bench Press": "SpYC0Kp",
+  "Incline Dumbbell Press": "B3Rxp6L",
+  "Push-up": "I4hDWkc",
+  "Machine Chest Press": "DOoWcnA",
+  "Dumbbell Fly": "yz9nUhF",
+  "Cable Fly": "lJJ7Yq8",
+  "Decline Push-up": "i5cEhka",
+  "Close-grip Push-up": "x6KpKpq",
+  "Incline Push-up": "B1EVP9F",
+  "Lat Pulldown": "LEprlgG",
+  "Assisted Pull-up": "kiJ4Z2K",
+  "Seated Cable Row": "7I6LNUG",
+  "One-arm Dumbbell Row": "v2DfH14",
+  "Straight-arm Pulldown": "x69MAlq",
+  "Back Extension": "rUXfn3R",
+  "Inverted Row": "bZGHsAZ",
+  "Dumbbell Pullover": "9XjtHvS",
+  "Bodyweight Squat": "6YUfHPL",
+  "Goblet Squat": "yn8yg1r",
+  "Barbell Back Squat": "qXTaZnJ",
+  "Leg Press": "10Z2DXU",
+  "Romanian Deadlift": "wQ2c4XD",
+  "Dumbbell Lunge": "RRWFUcw",
+  "Step-up": "aXtJhlg",
+  "Leg Curl": "Zg3XY7P",
+  "Leg Extension": "my33uHU",
+  "Standing Calf Raise": "bJYHBIN",
+  "Dumbbell Shoulder Press": "q7qkONO",
+  "Barbell Overhead Press": "kTbSH9h",
+  "Dumbbell Lateral Raise": "DsgkuIt",
+  "Front Raise": "3eGE2JC",
+  "Rear Delt Fly": "v1qBec9",
+  "Machine Shoulder Press": "67n3r98",
+  "Arnold Press": "Xy4jlWA",
+  "Cable Lateral Raise": "goJ6ezq",
+  "Dumbbell Biceps Curl": "NbVPDMW",
+  "Hammer Curl": "2NpxjC1",
+  "Preacher Curl": "jivWf8n",
+  "Triceps Pushdown": "gAwDzB3",
+  "Overhead Triceps Extension": "dZl9Q27",
+  "Close-grip Bench Press": "J6Dx1Mu",
+  "Reverse Curl": "xNrS20v",
+  "Wrist Curl": "82LxxkW",
+  "Dead Bug": "iny3m5y",
+  "Crunch": "BMMolZ3",
+  "Reverse Crunch": "nCU1Ekp",
+  "Knee Raise": "03lzqwk",
+  "Pallof Press": "9pa4H5m",
+  "Side Plank": "5VXmnV5",
+  "Bicycle Crunch": "1ZFqTDN",
+  "Heel Tap": "qaZVsGk"
+};
+const exercises = Object.entries(exerciseNames).flatMap(([group, names]) => names.map((name, index) => ({ name, group, index, exerciseId: exerciseIds[name] || null })));
 const exerciseGrid = document.querySelector("#exercise-grid");
 const exerciseSearch = document.querySelector("#exercise-search");
 const guideEmpty = document.querySelector("#guide-empty");
 const resultCount = document.querySelector("#exercise-result-count");
 const dialog = document.querySelector("#exercise-dialog");
 const dialogContent = document.querySelector("#dialog-content");
+const gifLightbox = document.querySelector("#gif-lightbox");
+const gifLightboxImage = document.querySelector("#gif-lightbox-image");
 let activeFilter = "All";
+const EXERCISEDB_API = "https://oss.exercisedb.dev/api/v1";
+// Keep resolved IDs for this page session. Media itself is fetched fresh on every open.
+const exerciseIdCache = new Map();
 
 function renderExerciseGuide() {
   const query = exerciseSearch.value.trim().toLowerCase();
@@ -353,33 +414,25 @@ function openExercise(exercise) {
     return list;
   };
   dialogContent.replaceChildren();
+  const handle = document.createElement("div");
+  handle.className = "dialog-handle";
+  handle.setAttribute("aria-hidden", "true");
+  const handleBar = document.createElement("span");
+  handle.append(handleBar);
+  enableSheetDrag(handle);
+
   const heading = document.createElement("div");
   heading.className = "dialog-title-row";
-  const eyebrow = document.createElement("p");
-  eyebrow.className = "eyebrow";
-  eyebrow.textContent = `${exercise.group.toUpperCase()} MOVEMENT`;
   const title = document.createElement("h2");
   title.id = "detail-title";
   title.textContent = exercise.name;
-  heading.append(eyebrow, title);
+  heading.append(title);
 
   const stage = document.createElement("div");
-  stage.className = "muscle-badge-panel";
-  stage.setAttribute("aria-label", `${exercise.group} muscle group`);
-  const groupSymbols = { Chest: "◉", Back: "↕", Legs: "⌁", Shoulders: "△", Arms: "↗", Core: "◎" };
-  const badge = document.createElement("span");
-  badge.className = "muscle-detail-badge";
-  const symbol = document.createElement("span");
-  symbol.className = "muscle-detail-symbol";
-  symbol.setAttribute("aria-hidden", "true");
-  symbol.textContent = groupSymbols[exercise.group];
-  const groupName = document.createElement("span");
-  groupName.textContent = exercise.group;
-  badge.append(symbol, groupName);
-  stage.append(badge);
+  stage.className = "exercise-media-card is-loading";
+  stage.setAttribute("aria-label", `${exercise.name} demonstration`);
+  showMuscleFallback(stage, exercise.group, "Loading exercise animation…");
 
-  const columns = document.createElement("div");
-  columns.className = "detail-columns";
   const makeBlock = (label, content) => {
     const block = document.createElement("section");
     block.className = "detail-block";
@@ -390,10 +443,21 @@ function openExercise(exercise) {
   };
   const muscleText = document.createElement("p");
   muscleText.textContent = detail.muscles;
-  columns.append(makeBlock("Primary muscles", muscleText), makeBlock("Form cues", makeList(detail.cues, true)), makeBlock("Avoid these", makeList(detail.mistakes)));
+  const targets = document.createElement("section");
+  targets.className = "detail-target";
+  const groupBadge = document.createElement("span");
+  groupBadge.className = "muscle-group-pill";
+  groupBadge.textContent = exercise.group;
+  const targetsCopy = document.createElement("div");
+  const targetsLabel = document.createElement("h3");
+  targetsLabel.textContent = "Muscles worked";
+  targetsCopy.append(targetsLabel, muscleText);
+  targets.append(groupBadge, targetsCopy);
+  const cues = makeBlock("Form cues", makeList(detail.cues, true));
+  const mistakes = makeBlock("Common mistakes", makeList(detail.mistakes));
   const prescription = document.createElement("p");
   prescription.className = "beginner-prescription";
-  prescription.textContent = `Beginner starting point: ${detail.prescription}. Choose a load you can control.`;
+  prescription.textContent = `Beginner sets × reps: ${detail.prescription}. Choose a load you can control.`;
   const logButton = document.createElement("button");
   logButton.className = "button button-primary dialog-log-button";
   logButton.type = "button";
@@ -404,9 +468,161 @@ function openExercise(exercise) {
     showPage("log");
     nameInput.focus();
   });
-  dialogContent.append(heading, stage, columns, prescription, logButton);
+  dialogContent.append(handle, heading, stage, targets, cues, mistakes, prescription, logButton);
   dialog.showModal();
+  loadExerciseMedia(exercise, stage);
 }
+
+// Let a downward pull on the handle dismiss the sheet, with a damped drag feel.
+function enableSheetDrag(handle) {
+  let pointerId = null;
+  let startY = 0;
+  let lastY = 0;
+  let lastTime = 0;
+  let velocityY = 0;
+  let dragDistance = 0;
+
+  handle.addEventListener("pointerdown", (event) => {
+    if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
+    pointerId = event.pointerId;
+    startY = event.clientY;
+    lastY = event.clientY;
+    lastTime = performance.now();
+    velocityY = 0;
+    dragDistance = 0;
+    dialog.classList.add("is-dragging");
+    handle.setPointerCapture(pointerId);
+  });
+
+  handle.addEventListener("pointermove", (event) => {
+    if (event.pointerId !== pointerId) return;
+    const now = performance.now();
+    const deltaTime = Math.max(now - lastTime, 1);
+    velocityY = (event.clientY - lastY) / deltaTime;
+    lastY = event.clientY;
+    lastTime = now;
+    dragDistance = Math.max(0, event.clientY - startY);
+    const resisted = dragDistance <= 180 ? dragDistance * 0.78 : 140 + (dragDistance - 180) * 0.18;
+    dialog.style.transform = `translateY(${resisted}px)`;
+  });
+
+  const finishDrag = (event) => {
+    if (event.pointerId !== pointerId) return;
+    const shouldClose = dragDistance > 110 || velocityY > 0.75;
+    pointerId = null;
+    if (shouldClose) {
+      dialog.close();
+      return;
+    }
+
+    dialog.classList.remove("is-dragging");
+    dialog.classList.add("is-settling");
+    dialog.style.transform = "translateY(0)";
+    window.setTimeout(() => {
+      dialog.classList.remove("is-settling");
+      dialog.style.removeProperty("transform");
+    }, 240);
+  };
+
+  handle.addEventListener("pointerup", finishDrag);
+  handle.addEventListener("pointercancel", (event) => {
+    if (event.pointerId !== pointerId) return;
+    pointerId = null;
+    dialog.classList.remove("is-dragging");
+    dialog.classList.add("is-settling");
+    dialog.style.transform = "translateY(0)";
+    window.setTimeout(() => {
+      dialog.classList.remove("is-settling");
+      dialog.style.removeProperty("transform");
+    }, 240);
+  });
+}
+
+function showMuscleFallback(stage, group, message) {
+  const groupSymbols = { Chest: "◉", Back: "↕", Legs: "⌁", Shoulders: "△", Arms: "↗", Core: "◎" };
+  stage.replaceChildren();
+  stage.classList.remove("is-loading");
+  const badge = document.createElement("span");
+  badge.className = "muscle-detail-badge";
+  const symbol = document.createElement("span");
+  symbol.className = "muscle-detail-symbol";
+  symbol.setAttribute("aria-hidden", "true");
+  symbol.textContent = groupSymbols[group];
+  const label = document.createElement("span");
+  label.textContent = group;
+  const status = document.createElement("span");
+  status.className = "media-status";
+  status.textContent = message;
+  badge.append(symbol, label, status);
+  stage.append(badge);
+}
+
+function getExerciseData(exercise) {
+  const nameKey = exercise.name.toLowerCase();
+  const knownId = exercise.exerciseId || exerciseIdCache.get(nameKey);
+
+  // Known exercises get one fresh detail request on each open so rotating URLs update.
+  if (knownId) {
+    exercise.exerciseId = knownId;
+    return fetchExerciseById(knownId);
+  }
+
+  // Unknown IDs get one on-demand exact-name search; do not show a different movement.
+  return searchExactExercise(exercise, nameKey);
+}
+
+async function fetchExerciseById(exerciseId) {
+  const response = await fetch(`${EXERCISEDB_API}/exercises/${encodeURIComponent(exerciseId)}`);
+  if (!response.ok) throw new Error(`ExerciseDB returned ${response.status}`);
+  const payload = await response.json();
+  if (!payload.success || !payload.data?.gifUrl) throw new Error("No exercise animation was returned");
+  return payload.data;
+}
+
+async function searchExactExercise(exercise, nameKey) {
+  const searchUrl = `${EXERCISEDB_API}/exercises/search?search=${encodeURIComponent(exercise.name)}`;
+  const response = await fetch(searchUrl);
+  if (!response.ok) throw new Error(`ExerciseDB returned ${response.status}`);
+  const payload = await response.json();
+  const results = Array.isArray(payload.data) ? payload.data : [];
+  const normalize = (text) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const exact = results.find((item) => normalize(item.name) === normalize(exercise.name));
+  if (!exact?.exerciseId || !exact.gifUrl) throw new Error("No exact exercise match was found");
+
+  // The search response already includes fresh media. Save only its stable ID for next time.
+  exercise.exerciseId = exact.exerciseId;
+  exerciseIdCache.set(nameKey, exact.exerciseId);
+  return exact;
+}
+
+async function loadExerciseMedia(exercise, stage) {
+  try {
+    const data = await getExerciseData(exercise);
+    if (!dialog.open || !stage.isConnected) return;
+    const image = document.createElement("img");
+    image.className = "exercise-gif";
+    image.alt = `${data.name || exercise.name} exercise demonstration`;
+    image.addEventListener("error", () => showMuscleFallback(stage, exercise.group, "Animation unavailable right now."), { once: true });
+    const zoomButton = document.createElement("button");
+    zoomButton.className = "gif-zoom-trigger";
+    zoomButton.type = "button";
+    zoomButton.setAttribute("aria-label", `View ${exercise.name} animation full screen`);
+    zoomButton.append(image);
+    zoomButton.addEventListener("click", () => openGifLightbox(data, exercise));
+    stage.replaceChildren(zoomButton);
+    stage.classList.remove("is-loading");
+    image.src = data.gifUrl;
+  } catch (error) {
+    if (dialog.open && stage.isConnected) showMuscleFallback(stage, exercise.group, "Animation unavailable right now.");
+  }
+}
+
+function openGifLightbox(data, exercise) {
+  gifLightboxImage.src = data.gifUrl;
+  gifLightboxImage.alt = `${data.name || exercise.name} exercise demonstration enlarged`;
+  gifLightbox.showModal();
+}
+
 exerciseSearch.addEventListener("input", renderExerciseGuide);
 document.querySelectorAll(".filter-chip").forEach((chip) => chip.addEventListener("click", () => {
   activeFilter = chip.dataset.filter;
@@ -416,6 +632,14 @@ document.querySelectorAll(".filter-chip").forEach((chip) => chip.addEventListene
 document.querySelector(".dialog-close").addEventListener("click", () => dialog.close());
 dialog.addEventListener("click", (event) => {
   if (event.target === dialog) dialog.close();
+});
+dialog.addEventListener("close", () => {
+  dialog.classList.remove("is-dragging", "is-settling");
+  dialog.style.removeProperty("transform");
+});
+document.querySelector("#gif-lightbox-close").addEventListener("click", () => gifLightbox.close());
+gifLightbox.addEventListener("click", (event) => {
+  if (event.target === gifLightbox) gifLightbox.close();
 });
 
 paintTimer();
