@@ -32,6 +32,15 @@ button { color: inherit; }
 .nav-tab { position: relative; z-index: 1; flex: 1; min-height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; font-size: 13px; font-weight: 700; transition: color .2s ease; }
 .nav-tab:hover { color: var(--text); }
 .nav-tab.is-active { color: #fff2e9; }
+.page-stage { position: relative; perspective: 1200px; perspective-origin: 50% 42%; transform-style: preserve-3d; }
+.page-stage.is-transitioning .page { position: absolute; inset: 0; width: 100%; backface-visibility: hidden; transform-style: preserve-3d; }
+.page-stage.has-switched .page { animation: none; }
+.page-stage.is-transitioning .page.cube-out-left { z-index: 1; transform-origin: left center; animation: page-cube-out-left .45s ease both; }
+.page-stage.is-transitioning .page.cube-in-left { z-index: 2; transform-origin: right center; animation: page-cube-in-left .45s ease both; }
+.page-stage.is-transitioning .page.cube-out-right { z-index: 1; transform-origin: right center; animation: page-cube-out-right .45s ease both; }
+.page-stage.is-transitioning .page.cube-in-right { z-index: 2; transform-origin: left center; animation: page-cube-in-right .45s ease both; }
+.page-stage.edge-bounce-left { animation: page-edge-bounce-left .24s ease-out; }
+.page-stage.edge-bounce-right { animation: page-edge-bounce-right .24s ease-out; }
 .page { animation: page-enter .28s ease both; }
 .page[hidden] { display: none !important; }
 .page-intro { padding: 36px 0 20px; }
@@ -226,6 +235,14 @@ footer span { color: #a1a3a6; }
 .gif-lightbox img { display: block; width: auto; height: auto; max-width: calc(100vw - 32px); max-height: calc(100vh - 56px); max-height: calc(100dvh - 56px); object-fit: contain; border-radius: 12px; background: #17191c; box-shadow: 0 24px 90px #000b; }
 .gif-lightbox-close { position: fixed; z-index: 1; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid #ffffff38; border-radius: 50%; background: #202327d9; color: #fff; cursor: pointer; font-size: 25px; }
 @keyframes page-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes page-cube-out-left { from { opacity: 1; transform: rotateY(0) translateX(0) scale(1); } to { opacity: .12; transform: rotateY(-82deg) translateX(-25px) scale(.96); } }
+@keyframes page-cube-in-left { from { opacity: .12; transform: rotateY(82deg) translateX(25px) scale(.96); } to { opacity: 1; transform: rotateY(0) translateX(0) scale(1); } }
+@keyframes page-cube-out-right { from { opacity: 1; transform: rotateY(0) translateX(0) scale(1); } to { opacity: .12; transform: rotateY(82deg) translateX(25px) scale(.96); } }
+@keyframes page-cube-in-right { from { opacity: .12; transform: rotateY(-82deg) translateX(-25px) scale(.96); } to { opacity: 1; transform: rotateY(0) translateX(0) scale(1); } }
+@keyframes page-edge-bounce-left { 0%, 100% { transform: translateX(0); } 38% { transform: translateX(-16px); } 72% { transform: translateX(4px); } }
+@keyframes page-edge-bounce-right { 0%, 100% { transform: translateX(0); } 38% { transform: translateX(16px); } 72% { transform: translateX(-4px); } }
+@keyframes page-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes page-fade-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes hero-glow { from { opacity: .58; transform: translateX(-50%) scale(.92); } to { opacity: 1; transform: translateX(-50%) scale(1.08); } }
 @keyframes photo-crossfade { 0%, 28% { opacity: 1; } 36%, 100% { opacity: 0; } }
 @keyframes letter-arrive { from { opacity: 0; transform: translateY(18px) scale(.9); filter: blur(5px); } to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
@@ -245,6 +262,7 @@ footer span { color: #a1a3a6; }
 @keyframes appear { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes glow-drift { from { transform: translate3d(0, 0, 0) scale(.96); opacity: .72; } to { transform: translate3d(-8rem, 6rem, 0) scale(1.1); opacity: 1; } }
 @media (max-width: 700px) {
+  .page-stage { perspective: 900px; }
   .app-shell { width: min(100% - 32px, 520px); }
   .topbar { min-height: 65px; }
   .intro { padding-top: 32px; }
@@ -325,4 +343,9 @@ footer span { color: #a1a3a6; }
   .guide-card { overflow-wrap: anywhere; }
   .exercise-name { font-size: 15px; }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .page-stage.is-transitioning .page.cube-out-left, .page-stage.is-transitioning .page.cube-out-right { animation: page-fade-out .14s ease both !important; animation-duration: .14s !important; transform: none; }
+  .page-stage.is-transitioning .page.cube-in-left, .page-stage.is-transitioning .page.cube-in-right { animation: page-fade-in .14s ease both !important; animation-duration: .14s !important; transform: none; }
+  .page-stage.edge-bounce-left, .page-stage.edge-bounce-right { animation: none !important; }
+}

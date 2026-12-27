@@ -41,7 +41,7 @@ There is no install step, build command, or account. Workout entries stay in the
 - Use the rest timer below the tracker with 30, 60, 90, and 120 second presets, start/pause, and reset. It flashes and plays a short beep when the countdown ends when browser audio is available.
 - View the **Today so far** summary below the tracker, synced with the workout entries.
 
-The app is responsive and uses a dark charcoal background with orange accents. Navigation uses a frosted glass pill and a sliding active indicator. Animations respect the device's reduced-motion setting.
+The app is responsive and uses a dark charcoal background with orange accents. Navigation uses a frosted glass pill and a sliding active indicator. Swipe left or right across the main page area to move between Home, Exercises, and Log; nav taps use the same cube turn. Swipes on controls and horizontal rows are ignored, and an edge swipe gives a small bounce. Reduced-motion settings replace the page turn with a short fade.
 
 ## Possible future additions
 

@@ -196,22 +196,128 @@ clearButton.addEventListener("click", () => {
 // Switch between the three app pages without reloading or changing saved data.
 const pages = [...document.querySelectorAll(".page")];
 const navTabs = [...document.querySelectorAll(".nav-tab")];
-function showPage(pageName) {
-  pages.forEach((page) => {
-    const isCurrent = page.id === `page-${pageName}`;
-    page.hidden = !isCurrent;
-    page.classList.toggle("active", isCurrent);
-  });
+const pageStage = document.querySelector("#page-stage");
+let activePageName = navTabs.find((tab) => tab.classList.contains("is-active"))?.dataset.page || "home";
+let transitionIncomingPage = null;
+let pageTransitionTimer = null;
+let isPageTransitioning = false;
+let pageSwipeStart = null;
+
+function updateNavSelection(pageName) {
   navTabs.forEach((tab) => {
     const isCurrent = tab.dataset.page === pageName;
     tab.classList.toggle("is-active", isCurrent);
     if (isCurrent) tab.setAttribute("aria-current", "page");
     else tab.removeAttribute("aria-current");
   });
-  const currentIndex = navTabs.findIndex((tab) => tab.dataset.page === pageName);
-  document.querySelector(".main-nav").style.setProperty("--tab-index", String(Math.max(currentIndex, 0)));
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  const index = navTabs.findIndex((tab) => tab.dataset.page === pageName);
+  document.querySelector(".main-nav").style.setProperty("--tab-index", String(Math.max(index, 0)));
 }
+
+function finishPageTransition() {
+  if (!isPageTransitioning) return;
+  window.clearTimeout(pageTransitionTimer);
+  isPageTransitioning = false;
+  transitionIncomingPage = null;
+  pageStage.classList.remove("is-transitioning");
+  pageStage.classList.add("has-switched");
+  pageStage.style.removeProperty("height");
+  pages.forEach((page) => {
+    const isCurrent = page.id === `page-${activePageName}`;
+    page.hidden = !isCurrent;
+    page.classList.toggle("active", isCurrent);
+    page.classList.remove("cube-out-left", "cube-out-right", "cube-in-left", "cube-in-right");
+  });
+}
+
+function showPage(pageName) {
+  const targetIndex = navTabs.findIndex((tab) => tab.dataset.page === pageName);
+  if (targetIndex < 0) return;
+  pageStage.classList.remove("edge-bounce-left", "edge-bounce-right");
+  if (isPageTransitioning) finishPageTransition();
+
+  const currentIndex = navTabs.findIndex((tab) => tab.dataset.page === activePageName);
+  if (currentIndex === targetIndex) {
+    updateNavSelection(pageName);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+
+  const outgoing = pages.find((page) => page.id === `page-${activePageName}`);
+  const incoming = pages.find((page) => page.id === `page-${pageName}`);
+  if (!outgoing || !incoming) return;
+
+  const direction = targetIndex > currentIndex ? "left" : "right";
+  incoming.hidden = false;
+  pageStage.style.height = `${Math.max(outgoing.getBoundingClientRect().height, incoming.scrollHeight)}px`;
+  pageStage.classList.add("is-transitioning");
+  outgoing.classList.remove("active");
+  incoming.classList.add("active");
+  outgoing.classList.add(`cube-out-${direction}`);
+  incoming.classList.add(`cube-in-${direction}`);
+  activePageName = pageName;
+  transitionIncomingPage = incoming;
+  isPageTransitioning = true;
+  updateNavSelection(pageName);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  window.clearTimeout(pageTransitionTimer);
+  pageTransitionTimer = window.setTimeout(finishPageTransition, 560);
+}
+
+function isPageSwipeBlocked(target) {
+  if (!(target instanceof Element)) return true;
+  if (target.closest("button, input, textarea, select, label, a, [contenteditable='true'], .muscle-filters, .chip-list, .timer-presets, .quick-picks, .main-nav, .exercise-dialog, .gif-lightbox")) return true;
+
+  let element = target;
+  while (element && element !== pageStage) {
+    const style = window.getComputedStyle(element);
+    const scrollableX = ["auto", "scroll", "overlay"].includes(style.overflowX);
+    if (scrollableX && element.scrollWidth > element.clientWidth + 2) return true;
+    element = element.parentElement;
+  }
+  return false;
+}
+
+function bounceAtPageEdge(direction) {
+  pageStage.classList.remove("edge-bounce-left", "edge-bounce-right");
+  void pageStage.offsetWidth;
+  pageStage.classList.add(`edge-bounce-${direction}`);
+}
+
+pageStage.addEventListener("animationend", (event) => {
+  if (event.target === transitionIncomingPage) finishPageTransition();
+  if (event.target === pageStage) pageStage.classList.remove("edge-bounce-left", "edge-bounce-right");
+});
+pageStage.addEventListener("pointerdown", (event) => {
+  if (isPageTransitioning || dialog.open || gifLightbox.open) return;
+  if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
+  if (isPageSwipeBlocked(event.target)) return;
+  pageSwipeStart = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, time: performance.now() };
+});
+pageStage.addEventListener("pointerup", (event) => {
+  const start = pageSwipeStart;
+  pageSwipeStart = null;
+  if (!start || start.pointerId !== event.pointerId || isPageTransitioning) return;
+  const deltaX = event.clientX - start.x;
+  const deltaY = event.clientY - start.y;
+  const elapsed = Math.max(performance.now() - start.time, 1);
+  const speedX = Math.abs(deltaX) / elapsed;
+  if (Math.abs(deltaX) < 68 || Math.abs(deltaX) < Math.abs(deltaY) * 1.35) return;
+  if (Math.abs(deltaX) < 105 && speedX < 0.48) return;
+
+  const currentIndex = navTabs.findIndex((tab) => tab.dataset.page === activePageName);
+  const direction = deltaX < 0 ? 1 : -1;
+  const nextIndex = currentIndex + direction;
+  if (nextIndex < 0 || nextIndex >= navTabs.length) {
+    bounceAtPageEdge(direction > 0 ? "left" : "right");
+    return;
+  }
+  showPage(navTabs[nextIndex].dataset.page);
+});
+pageStage.addEventListener("pointercancel", () => {
+  pageSwipeStart = null;
+});
 navTabs.forEach((tab) => tab.addEventListener("click", () => showPage(tab.dataset.page)));
 document.querySelectorAll("[data-go]").forEach((button) => button.addEventListener("click", () => showPage(button.dataset.go)));
 
