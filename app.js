@@ -407,7 +407,7 @@ const exerciseNames = {
   Legs: ["Bodyweight Squat", "Goblet Squat", "Barbell Back Squat", "Leg Press", "Romanian Deadlift", "Dumbbell Lunge", "Step-up", "Leg Curl", "Leg Extension", "Standing Calf Raise"],
   Shoulders: ["Dumbbell Shoulder Press", "Barbell Overhead Press", "Dumbbell Lateral Raise", "Front Raise", "Rear Delt Fly", "Face Pull", "Arnold Press", "Machine Shoulder Press", "Cable Lateral Raise", "Scaption Raise"],
   Arms: ["Dumbbell Biceps Curl", "Hammer Curl", "Cable Biceps Curl", "Preacher Curl", "Triceps Pushdown", "Overhead Triceps Extension", "Dumbbell Kickback", "Close-grip Bench Press", "Reverse Curl", "Wrist Curl"],
-  Core: ["Front Plank", "Dead Bug", "Bird Dog", "Crunch", "Reverse Crunch", "Knee Raise", "Pallof Press", "Side Plank", "Bicycle Crunch", "Heel Tap"]
+  Core: ["Front Plank", "Dead Bug", "Crunch", "Reverse Crunch", "Knee Raise", "Pallof Press", "Side Plank", "Bicycle Crunch", "Heel Tap"]
 };
 const groupDetails = {
   Chest: { muscles: "Pectorals, with the triceps and front shoulders assisting.", cues: ["Set your feet firmly and keep your ribs controlled.", "Move with a steady tempo and keep wrists stacked.", "Stop at a comfortable range, then press smoothly."], mistakes: ["Bouncing or rushing the lowering phase.", "Letting wrists fold far backward."], prescription: "3 sets × 8–12 reps" },
@@ -417,12 +417,12 @@ const groupDetails = {
   Arms: { muscles: "The biceps or triceps depending on the movement, with forearms assisting.", cues: ["Keep your upper arm steady where practical.", "Use a comfortable grip and smooth tempo.", "Lower under control instead of letting the weight drop."], mistakes: ["Rocking the body to create momentum.", "Using a load that makes the range uncomfortable."], prescription: "2–3 sets × 10–12 reps" },
   Core: { muscles: "Abdominals and deeper trunk muscles, with the hips assisting as needed.", cues: ["Breathe steadily and gently brace your middle.", "Keep your lower back and pelvis controlled.", "Move slowly enough to stay balanced."], mistakes: ["Holding your breath through every rep.", "Letting the lower back arch or twist."], prescription: "2–3 sets × 8–12 reps" }
 };
-// IDs verified against ExerciseDB V1 search results. Unresolved names use its
-// search endpoint only when opened, so the guide does not prefetch the catalog.
+// IDs checked against ExerciseDB V1 catalog records; replacement GIFs were also
+// checked against detail metadata and media.
 const exerciseIds = {
   "Barbell Bench Press": "EIeI8Vf",
   "Dumbbell Bench Press": "SpYC0Kp",
-  "Incline Dumbbell Press": "B3Rxp6L",
+  "Incline Dumbbell Press": "PG1kcIb",
   "Push-up": "I4hDWkc",
   "Machine Chest Press": "DOoWcnA",
   "Dumbbell Fly": "yz9nUhF",
@@ -430,15 +430,17 @@ const exerciseIds = {
   "Decline Push-up": "i5cEhka",
   "Close-grip Push-up": "x6KpKpq",
   "Incline Push-up": "B1EVP9F",
-  "Lat Pulldown": "LEprlgG",
+  "Lat Pulldown": "7F1DVzn",
   "Assisted Pull-up": "kiJ4Z2K",
-  "Seated Cable Row": "7I6LNUG",
-  "One-arm Dumbbell Row": "v2DfH14",
+  "Seated Cable Row": "fUBheHs",
+  "One-arm Dumbbell Row": "C0MA9bC",
+  "Chest-supported Row": "BgljGjd",
+  "Barbell Row": "eZyBC3j",
   "Straight-arm Pulldown": "x69MAlq",
   "Back Extension": "rUXfn3R",
   "Inverted Row": "bZGHsAZ",
   "Dumbbell Pullover": "9XjtHvS",
-  "Bodyweight Squat": "6YUfHPL",
+  "Bodyweight Squat": "LIlE5Tn",
   "Goblet Squat": "yn8yg1r",
   "Barbell Back Squat": "qXTaZnJ",
   "Leg Press": "10Z2DXU",
@@ -453,17 +455,22 @@ const exerciseIds = {
   "Dumbbell Lateral Raise": "DsgkuIt",
   "Front Raise": "3eGE2JC",
   "Rear Delt Fly": "v1qBec9",
+  "Face Pull": "wqNPGCg",
   "Machine Shoulder Press": "67n3r98",
   "Arnold Press": "Xy4jlWA",
   "Cable Lateral Raise": "goJ6ezq",
+  "Scaption Raise": "DsgkuIt",
   "Dumbbell Biceps Curl": "NbVPDMW",
   "Hammer Curl": "2NpxjC1",
+  "Cable Biceps Curl": "G08RZcQ",
   "Preacher Curl": "jivWf8n",
   "Triceps Pushdown": "gAwDzB3",
   "Overhead Triceps Extension": "dZl9Q27",
+  "Dumbbell Kickback": "W6PxUkg",
   "Close-grip Bench Press": "J6Dx1Mu",
   "Reverse Curl": "xNrS20v",
   "Wrist Curl": "82LxxkW",
+  "Front Plank": "VBAWRPG",
   "Dead Bug": "iny3m5y",
   "Crunch": "BMMolZ3",
   "Reverse Crunch": "nCU1Ekp",

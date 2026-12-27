@@ -20,14 +20,15 @@ There is no install step, build command, or account. Workout entries stay in the
 
 ### Exercises
 
-- A searchable guide with 60 exercises, grouped into Chest, Back, Legs, Shoulders, Arms, and Core.
+- A searchable guide with 59 exercises, grouped into Chest, Back, Legs, Shoulders, Arms, and Core.
 - Filter chips for each muscle group.
 - Exercise details spring out from the tapped exercise card over a frosted backdrop and shrink back to it when closed. On phones, drag the handle or title down to dismiss; swipe left or right, or use the arrows, to browse the current filtered list.
 - The GIF fits a rounded 1:1 card without cropping and opens in a fullscreen lightbox when tapped. Exercise animations respect reduced-motion settings.
 - Each detail view shows the muscle group and muscles worked, three form cues, two common mistakes, and a beginner set and rep suggestion.
 - ExerciseDB V1 GIFs load without an API key. A fresh detail request runs only when an exercise is opened; resolved exercise IDs are cached for the browser session. If the API or GIF is unavailable, the muscle-group badge stays visible.
 - ExerciseDB's `search` query parameter was verified for name searches. The guide's muscle filters run locally, since the API body-parts route did not apply a `bodyPart` query in the check.
-- 52 guide entries have verified ExerciseDB IDs (some use a close catalogue variant). These eight do not have a reliable exact match yet: Chest-supported Row, Barbell Row, Face Pull, Scaption Raise, Cable Biceps Curl, Dumbbell Kickback, Front Plank, and Bird Dog. The app tries an exact-name search when one is opened and falls back to its muscle badge if there is no exact result.
+- All 59 guide entries have verified ExerciseDB IDs. Close variants are used for Bodyweight Squat (jump squat), Chest-supported Row (chest-pad reverse T-bar row), Face Pull (rope cable rear-delt row), Front Plank (weighted front plank), and Scaption Raise (dumbbell lateral raise).
+- The mapping audit replaced wrong or unusable GIFs for Incline Dumbbell Press, Lat Pulldown, Seated Cable Row, One-arm Dumbbell Row, and Bodyweight Squat. Lat Pulldown now uses a seated Machine Front Pulldown with an overhand grip. Incline Dumbbell Press uses an incline hammer press GIF; Bodyweight Squat uses a two-leg bodyweight jump squat because the catalog's plain bodyweight-squat GIF was a split squat and its duplicate asset returned 404.
 - ExerciseDB attribution appears at the bottom of the guide.
 - A **Log this exercise** button that opens Log with the exercise name filled in.
 
